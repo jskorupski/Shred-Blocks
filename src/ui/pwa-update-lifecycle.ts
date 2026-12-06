@@ -92,30 +92,10 @@ export async function handleInstallActionImpl(app: AppViewContext): Promise<void
   app.openModal('install');
 }
 
-/**
- * Enables `viewport-fit=cover` dynamically only inside iOS/iPadOS Home Screen WebClips so
- * `env(safe-area-inset-top)` reports real hardware/status-bar insets (`IOS-WEBCLIP-TOP-01`)
- * without exposing Android WebAPKs to static `viewport-fit=cover` `100dvh` bugs (`VIEWPORT-01`).
- */
-export function ensureIosWebClipViewportFit(): boolean {
-  if (typeof document === 'undefined' || !isIosStandaloneWebClip()) return false;
-  const meta = document.querySelector?.('meta[name="viewport"]');
-  if (!meta) return false;
-  const content = meta.getAttribute('content') ?? '';
-  if (/viewport-fit\s*=/i.test(content)) return false;
-  const nextContent = content
-    ? `${content.replace(/,\s*$/, '')}, viewport-fit=cover`
-    : 'width=device-width, initial-scale=1.0, viewport-fit=cover';
-  meta.setAttribute('content', nextContent);
-  return true;
-}
-
 export function syncViewportGeometryImpl(app: AppViewContext): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const docEl = document.documentElement;
-  const iosStandalone = isIosStandaloneWebClip();
-  if (iosStandalone) {
-    ensureIosWebClipViewportFit();
+  if (isIosStandaloneWebClip()) {
     if (docEl.dataset) docEl.dataset.iosStandalone = 'true';
   } else if (docEl.dataset && 'iosStandalone' in docEl.dataset) {
     delete docEl.dataset.iosStandalone;

@@ -737,45 +737,14 @@ body.reduced-motion #app-shell .mode-ambience-layer {
   transition: none;
 }
 
-/* Protect iOS/iPadOS 26+ standalone WebClip top chrome from translucent Liquid Glass edge wash (`IOS-WEBCLIP-TOP-01`) */
-.ios-webclip-top-guard {
-  display: none;
-}
-
+/* Subtle internal header top cushion on iOS/iPadOS Home Screen WebClips (`IOS-WEBCLIP-TOP-01`)
+   paired with explicit `#151226` root `background-color` (zero `viewport-fit=cover` / outer bar gaps) */
 html[data-ios-standalone="true"] {
-  --ios-top-guard-min: 20px;
-  --ios-top-blur-buffer: 8px;
-  --ios-top-guard-bg: #151226;
-  --safe-top: calc(max(env(safe-area-inset-top, 0px), var(--ios-top-guard-min)) + var(--ios-top-blur-buffer));
+  --ios-bar-top-cushion: 6px;
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
   html[data-ios-standalone="true"] {
-    --ios-top-guard-min: 0px;
-    --ios-top-blur-buffer: 8px;
-  }
-}
-
-html[data-ios-standalone="true"] .ios-webclip-top-guard {
-  display: block;
-  position: fixed;
-  top: var(--vv-offset-top, 0px);
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: var(--safe-top);
-  background-color: var(--ios-top-guard-bg, #151226);
-  pointer-events: none;
-  z-index: 45;
-}
-
-html[data-ios-standalone="true"] body.high-contrast {
-  --ios-top-guard-bg: #090b14;
-}
-
-@media (forced-colors: active) {
-  html[data-ios-standalone="true"] body.high-contrast,
-  html[data-ios-standalone="true"] body {
-    --ios-top-guard-bg: Canvas;
+    --ios-bar-top-cushion: 0px;
   }
 }

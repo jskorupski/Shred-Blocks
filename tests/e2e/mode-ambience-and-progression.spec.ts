@@ -724,73 +724,71 @@ test.describe('Mode Ambience & Simplified Settings Modal (MODE-AMBIENCE-01)', ()
     await expect(page.locator('#hud-level-title')).toContainText('Level 409 —');
   });
 
-  test('IOS-WEBCLIP-TOP-01: guards top status-bar blur on iPad Mini WebClips and equalizes Themes CTA heights', async ({
+  test('IOS-WEBCLIP-TOP-01: eliminates WebClip top/bottom dead gaps while equalizing Themes CTA heights', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 744, height: 1133 });
     await bootWithSave(page, 12);
 
-    const snap = (sel: string) =>
-      page.evaluate((targetSel) => {
-        const g = document.querySelector('.ios-webclip-top-guard') as HTMLElement;
-        const gs = getComputedStyle(g);
-        const gr = g.getBoundingClientRect();
-        const tr = (document.querySelector(targetSel) as HTMLElement).getBoundingClientRect();
-        const meta = document.querySelector('meta[name="viewport"]')?.getAttribute('content') ?? '';
-        const badCtas = targetSel.includes('themes')
-          ? Array.from(document.querySelectorAll('.theme-card-actions')).filter((r) => {
-              const p = r.querySelector('.btn-theme-preview')?.getBoundingClientRect().height ?? 0;
-              const c = r.querySelector('.btn-theme-cta')?.getBoundingClientRect().height ?? 0;
-              return Math.abs(p - c) > 1 || Math.max(p, c) > 42;
-            }).length
-          : 0;
-        return {
-          iosAttr: document.documentElement.dataset.iosStandalone ?? null,
-          hasFit: meta.includes('viewport-fit=cover'),
-          rootBg: getComputedStyle(document.documentElement).backgroundColor,
-          gDisplay: gs.display,
-          gBg: gs.backgroundColor,
-          gPointer: gs.pointerEvents,
-          gTop: gr.top,
-          gBottom: gr.bottom,
-          gWidth: gr.width,
-          targetTop: tr.top,
-          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          badCtas,
-        };
-      }, sel);
-    expect(await snap('#title-overlay .title-crest-banner')).toMatchObject({
+    const snap = (sel: string, bottomSel?: string) =>
+      page.evaluate(
+        ({ targetSel, bSel }) => {
+          const el = document.querySelector(targetSel) as HTMLElement;
+          const es = getComputedStyle(el);
+          const bs = bSel ? getComputedStyle(document.querySelector(bSel) as HTMLElement) : null;
+          const meta = document.querySelector('meta[name="viewport"]')?.getAttribute('content') ?? '';
+          const badCtas = targetSel.includes('themes')
+            ? Array.from(document.querySelectorAll('.theme-card-actions')).filter((r) => {
+                const p = r.querySelector('.btn-theme-preview')?.getBoundingClientRect().height ?? 0;
+                const c = r.querySelector('.btn-theme-cta')?.getBoundingClientRect().height ?? 0;
+                return Math.abs(p - c) > 1 || Math.max(p, c) > 42;
+              }).length
+            : 0;
+          return {
+            iosAttr: document.documentElement.dataset.iosStandalone ?? null,
+            hasFit: meta.includes('viewport-fit=cover'),
+            guardCount: document.querySelectorAll('.ios-webclip-top-guard').length,
+            rootBg: getComputedStyle(document.documentElement).backgroundColor,
+            top: el.getBoundingClientRect().top,
+            padTop: Number.parseFloat(es.paddingTop),
+            padBot: bs ? Number.parseFloat(bs.paddingBottom) : 0,
+            overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            badCtas,
+          };
+        },
+        { targetSel: sel, bSel: bottomSel }
+      );
+
+    expect(await snap('#screen-home .top-economy-bar', '.bottom-tab-bar')).toMatchObject({
       iosAttr: null,
       hasFit: false,
-      gDisplay: 'none',
+      guardCount: 0,
     });
     await page.addInitScript(() => {
       Object.defineProperty(window.navigator, 'standalone', { configurable: true, get: () => true });
     });
     await page.reload();
     await page.waitForFunction(() => Boolean(window.__SHREDBLOCKS_DEBUG__));
+
     const title = await snap('#title-overlay .title-crest-banner');
     expect(title).toMatchObject({
       iosAttr: 'true',
-      hasFit: true,
+      hasFit: false,
+      guardCount: 0,
       rootBg: 'rgb(21, 18, 38)',
-      gDisplay: 'block',
-      gBg: 'rgb(21, 18, 38)',
-      gPointer: 'none',
-      gTop: 0,
     });
-    expect(title.gBottom).toBeGreaterThanOrEqual(28);
-    expect(title.gWidth).toBeGreaterThanOrEqual(744);
-    expect(title.targetTop).toBeGreaterThanOrEqual(title.gBottom - 1);
     expect(title.overflowX).toBeLessThanOrEqual(0);
-    for (const [screen, sel] of [
-      ['home', '#screen-home .top-economy-bar'],
-      ['game', '#screen-game .hud-top-bar'],
-      ['themes', '#screen-themes .top-economy-bar'],
+
+    for (const [screen, sel, bottomSel] of [
+      ['home', '#screen-home .top-economy-bar', '.bottom-tab-bar'],
+      ['game', '#screen-game .hud-top-bar', '#booster-dock'],
+      ['themes', '#screen-themes .top-economy-bar', '.bottom-tab-bar'],
     ] as const) {
       await page.evaluate((s) => window.__SHREDBLOCKS_DEBUG__.dismissTitleScreen(s), screen);
-      const res = await snap(sel);
-      expect(res.targetTop).toBeGreaterThanOrEqual(res.gBottom - 1);
+      const res = await snap(sel, bottomSel);
+      expect(res.top).toBeLessThanOrEqual(1);
+      expect(res.padTop).toBeGreaterThanOrEqual(12);
+      expect(res.padBot).toBeLessThanOrEqual(10);
       expect(res.badCtas).toBe(0);
     }
   });

@@ -6,7 +6,6 @@ import { getLevelSpec } from '../../src/levels/catalog';
 import type { AppViewContext } from '../../src/ui/catalog-meta';
 import {
   checkForPwaUpdateImpl,
-  ensureIosWebClipViewportFit,
   SW_ACTIVATED_SETTLE_MS,
   SW_ACTIVATION_RELOAD_FALLBACK_MS,
   setupPwaAndServiceWorkerImpl,
@@ -387,15 +386,13 @@ describe('PWA Update Lifecycle Across Installation Environments (PWA-UPDATE-01)'
     }
   });
 
-  it('IOS-WEBCLIP-TOP-01: scopes viewport-fit=cover and data-ios-standalone strictly to Apple Home Screen WebClips', () => {
+  it('IOS-WEBCLIP-TOP-01: sets data-ios-standalone only for Apple Home Screen WebClips while never injecting viewport-fit=cover', () => {
     const env = createPwaTestHarness(null);
-    let viewportContent =
+    const viewportContent =
       'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
     const metaEl = {
       getAttribute: (attr: string) => (attr === 'content' ? viewportContent : null),
-      setAttribute: (_attr: string, val: string) => {
-        viewportContent = val;
-      },
+      setAttribute: vi.fn(),
     };
     const docEl = {
       clientHeight: 1133,
@@ -408,21 +405,18 @@ describe('PWA Update Lifecycle Across Installation Environments (PWA-UPDATE-01)'
     });
     vi.stubGlobal('document', fakeDoc);
 
-    // Non-WebClip browsers (Android WebAPK / mobile & desktop browsers) must NOT receive viewport-fit=cover
+    // Standard browsers omit data-ios-standalone and keep viewport meta untouched
     syncViewportGeometryImpl(env.app);
-    expect(viewportContent).not.toContain('viewport-fit=cover');
     expect(docEl.dataset.iosStandalone).toBeUndefined();
-    expect(ensureIosWebClipViewportFit()).toBe(false);
+    expect(metaEl.setAttribute).not.toHaveBeenCalled();
 
-    // Apple Home Screen WebClip (`navigator.standalone === true`) enables idempotent viewport-fit=cover + guard flag
+    // Apple Home Screen WebClip (`navigator.standalone === true`) sets data-ios-standalone without viewport-fit=cover
     const fakeNav = Object.assign(globalThis.navigator, { standalone: true });
     vi.stubGlobal('navigator', fakeNav);
     (globalThis.window as unknown as { navigator: typeof fakeNav }).navigator = fakeNav;
 
     syncViewportGeometryImpl(env.app);
-    expect(viewportContent).toContain('viewport-fit=cover');
     expect(docEl.dataset.iosStandalone).toBe('true');
-    expect(ensureIosWebClipViewportFit()).toBe(false);
-    expect(viewportContent.match(/viewport-fit=cover/g)).toHaveLength(1);
+    expect(metaEl.setAttribute).not.toHaveBeenCalled();
   });
 });

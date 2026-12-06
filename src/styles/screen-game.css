@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  padding: 0.44rem var(--edge-inset-inline) 0.46rem;
+  padding: calc(0.44rem + var(--ios-bar-top-cushion)) var(--edge-inset-inline) 0.46rem;
   background: rgba(18, 14, 34, 0.82);
   border-bottom: 1px solid var(--border-subtle);
   border-radius: 0;

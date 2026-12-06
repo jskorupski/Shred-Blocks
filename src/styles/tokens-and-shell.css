@@ -65,6 +65,7 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --app-height: 100%;
   --vv-offset-top: 0px;
+  --ios-bar-top-cushion: 0px;
 
   --radius-xs: 3px;
   --radius-sm: 4px;
@@ -315,7 +316,7 @@ body {
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: 0.45rem;
-  padding: 0.46rem var(--edge-inset-inline);
+  padding: calc(0.46rem + var(--ios-bar-top-cushion)) var(--edge-inset-inline) 0.46rem;
   background: rgba(18, 14, 34, 0.94);
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
@@ -449,7 +450,7 @@ body {
 @media (max-width: 520px) {
   .top-economy-bar {
     gap: 0.32rem;
-    padding: 0.42rem var(--edge-inset-inline);
+    padding: calc(0.42rem + var(--ios-bar-top-cushion)) var(--edge-inset-inline) 0.42rem;
   }
   .brand-cluster {
     gap: 0.32rem;
@@ -507,7 +508,7 @@ body {
 @media (max-width: 360px) {
   .top-economy-bar {
     gap: 0.22rem;
-    padding: 0.34rem var(--edge-inset-inline);
+    padding: calc(0.34rem + var(--ios-bar-top-cushion)) var(--edge-inset-inline) 0.34rem;
   }
   .brand-cluster {
     gap: 0.24rem;

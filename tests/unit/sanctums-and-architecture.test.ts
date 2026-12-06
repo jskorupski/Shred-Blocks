@@ -379,6 +379,8 @@ describe('Multi-Room Portcullis Sanctums & Architectural Topologies', () => {
     const repoRoot = path.resolve(process.cwd());
     const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
     expect(indexHtml).not.toContain('viewport-fit=cover');
+    const pwaLifecycleTs = fs.readFileSync(path.join(repoRoot, 'src/ui/pwa-update-lifecycle.ts'), 'utf8');
+    expect(pwaLifecycleTs).not.toContain('viewport-fit=cover');
     expect(indexHtml).toContain('logo-word-shred');
     expect(indexHtml).toContain('logo-word-blocks');
     expect(indexHtml).toContain('id="hero-awakening-banner"');
@@ -456,6 +458,8 @@ describe('Multi-Room Portcullis Sanctums & Architectural Topologies', () => {
       const cssBody = fs.readFileSync(path.join(repoRoot, 'src/styles', cssFile), 'utf8');
       expect(cssBody).not.toMatch(/touch-action:\s*(auto|manipulation)/);
       expect(cssBody).not.toMatch(/touch-action:[^;]*pinch-zoom/);
+      expect(cssBody).not.toMatch(/max\([^)]*env\(safe-area-inset-(top|bottom)/);
+      expect(cssBody).not.toContain('.ios-webclip-top-guard');
     }
 
     const gameCss = fs.readFileSync(path.join(repoRoot, 'src/styles/screen-game.css'), 'utf8');
