@@ -701,13 +701,20 @@ body:not(.high-contrast)[data-play-mode="TIMED"] #btn-themes-resume-game {
 
 .theme-card-actions {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 0.38rem;
+}
+
+.btn-theme-preview,
+.btn-theme-cta {
+  font-size: clamp(0.7rem, 0.72dvw + 0.36rem, 0.8rem);
+  white-space: nowrap;
+  min-width: 0;
+  padding-inline: 0.5rem;
 }
 
 .btn-theme-preview {
   flex: 0 0 auto;
-  padding-inline: 0.52rem;
 }
 
 .btn-theme-preview.is-active-preview {

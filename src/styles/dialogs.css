@@ -22,7 +22,7 @@ dialog::backdrop {
   background: transparent;
   color: var(--text-primary);
   max-width: min(94dvw, 520px);
-  max-height: min(94dvh, calc(var(--app-height, 100dvh) - 0.85rem));
+  max-height: min(94dvh, calc(var(--app-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - 0.85rem));
   width: 100%;
   margin: auto;
   overflow: visible;
@@ -45,7 +45,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
-  max-height: min(92dvh, calc(var(--app-height, 100dvh) - 1rem));
+  max-height: min(92dvh, calc(var(--app-height, 100dvh) - var(--safe-top) - var(--safe-bottom) - 1rem));
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;

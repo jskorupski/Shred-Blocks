@@ -723,4 +723,75 @@ test.describe('Mode Ambience & Simplified Settings Modal (MODE-AMBIENCE-01)', ()
     await expect(page.locator('#screen-game')).toBeVisible();
     await expect(page.locator('#hud-level-title')).toContainText('Level 409 —');
   });
+
+  test('IOS-WEBCLIP-TOP-01: guards top status-bar blur on iPad Mini WebClips and equalizes Themes CTA heights', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 744, height: 1133 });
+    await bootWithSave(page, 12);
+
+    const snap = (sel: string) =>
+      page.evaluate((targetSel) => {
+        const g = document.querySelector('.ios-webclip-top-guard') as HTMLElement;
+        const gs = getComputedStyle(g);
+        const gr = g.getBoundingClientRect();
+        const tr = (document.querySelector(targetSel) as HTMLElement).getBoundingClientRect();
+        const meta = document.querySelector('meta[name="viewport"]')?.getAttribute('content') ?? '';
+        const badCtas = targetSel.includes('themes')
+          ? Array.from(document.querySelectorAll('.theme-card-actions')).filter((r) => {
+              const p = r.querySelector('.btn-theme-preview')?.getBoundingClientRect().height ?? 0;
+              const c = r.querySelector('.btn-theme-cta')?.getBoundingClientRect().height ?? 0;
+              return Math.abs(p - c) > 1 || Math.max(p, c) > 42;
+            }).length
+          : 0;
+        return {
+          iosAttr: document.documentElement.dataset.iosStandalone ?? null,
+          hasFit: meta.includes('viewport-fit=cover'),
+          rootBg: getComputedStyle(document.documentElement).backgroundColor,
+          gDisplay: gs.display,
+          gBg: gs.backgroundColor,
+          gPointer: gs.pointerEvents,
+          gTop: gr.top,
+          gBottom: gr.bottom,
+          gWidth: gr.width,
+          targetTop: tr.top,
+          overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          badCtas,
+        };
+      }, sel);
+    expect(await snap('#title-overlay .title-crest-banner')).toMatchObject({
+      iosAttr: null,
+      hasFit: false,
+      gDisplay: 'none',
+    });
+    await page.addInitScript(() => {
+      Object.defineProperty(window.navigator, 'standalone', { configurable: true, get: () => true });
+    });
+    await page.reload();
+    await page.waitForFunction(() => Boolean(window.__SHREDBLOCKS_DEBUG__));
+    const title = await snap('#title-overlay .title-crest-banner');
+    expect(title).toMatchObject({
+      iosAttr: 'true',
+      hasFit: true,
+      rootBg: 'rgb(21, 18, 38)',
+      gDisplay: 'block',
+      gBg: 'rgb(21, 18, 38)',
+      gPointer: 'none',
+      gTop: 0,
+    });
+    expect(title.gBottom).toBeGreaterThanOrEqual(28);
+    expect(title.gWidth).toBeGreaterThanOrEqual(744);
+    expect(title.targetTop).toBeGreaterThanOrEqual(title.gBottom - 1);
+    expect(title.overflowX).toBeLessThanOrEqual(0);
+    for (const [screen, sel] of [
+      ['home', '#screen-home .top-economy-bar'],
+      ['game', '#screen-game .hud-top-bar'],
+      ['themes', '#screen-themes .top-economy-bar'],
+    ] as const) {
+      await page.evaluate((s) => window.__SHREDBLOCKS_DEBUG__.dismissTitleScreen(s), screen);
+      const res = await snap(sel);
+      expect(res.targetTop).toBeGreaterThanOrEqual(res.gBottom - 1);
+      expect(res.badCtas).toBe(0);
+    }
+  });
 });

@@ -427,6 +427,16 @@ export const PARTICLE_GLYPHS: Readonly<Record<ParticleStyleId, string>> = {
 export const PWA_INSTALLED_STORAGE_KEY = 'shredblocks_pwa_installed_v1';
 
 /**
+ * Returns `true` when running inside an iOS / iPadOS Home Screen WebClip (`navigator.standalone === true`).
+ * Used to scope dynamic `viewport-fit=cover` and top status-bar guard clearance (`IOS-WEBCLIP-TOP-01`)
+ * strictly to Apple Home Screen installations without regressing Android WebAPK `100dvh` sizing.
+ */
+export function isIosStandaloneWebClip(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+}
+
+/**
  * Returns `true` when actively running in a chromeless standalone/fullscreen PWA window,
  * iOS Home Screen WebClip (`navigator.standalone`), or Android TWA (`android-app://` referrer).
  */
@@ -436,7 +446,7 @@ export function isStandaloneDisplayMode(): boolean {
     window.matchMedia?.(
       '(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)'
     ).matches ?? false;
-  const iosStandalone = Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+  const iosStandalone = isIosStandaloneWebClip();
   const twaReferrer = typeof document !== 'undefined' && document.referrer.startsWith('android-app://');
   return standaloneMedia || iosStandalone || twaReferrer;
 }
