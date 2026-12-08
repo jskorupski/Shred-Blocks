@@ -59,7 +59,7 @@ Every text/SVG file (except `package-lock.json`) is enforced `<= 800 lines` & `<
 | [`src/input/*.ts`](src/input/) & [`src/audio/*.ts`](src/audio/) | Pointer/touch drag controller (`pointer-controller`, `targeting-and-keyboard`) and procedural Web Audio synthesizer + haptics (`synth`, `synth-voices`, `shred-style-voices`, `ambient-music`, `ambient-presets`, `haptics`). |
 | [`src/storage/*.ts`](src/storage/) | `save-manager` (`localStorage` + `IndexedDB`), `save-mode-ladders` (`modeState` + `[0xa6, 0x4d]` / `[0xa8, 0x56]` trailers), `save-code` & `save-lz77-crc` (53-bit `SB1-...` + LZ77 + CRC32), `qr-svg` (ISO 18004 QR SVG). |
 | [`public/*`](public/) & [`scripts/*`](scripts/) | Zen Mystic `icon*.{svg,png}`, `apple-touch-icon.png`, `favicon.ico` / `favicon-*.png`, `og-image.png`, `_headers`, `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, `sw.js`, `fonts/*.woff2`, `generate-icons.ts`, `ui-probe.ts`, `visual-harness.ts`, `lib/agent-harness.ts`, `node-builtins.d.ts`. |
-| [`tests/unit/*.test.ts`](tests/unit/), [`tests/e2e/*.spec.ts`](tests/e2e/), [`tests/visual/*`](tests/visual/) | 19 Vitest unit/solver/canon/security/FX/audio/haptics/perf/GPU/ladder/HUD/PWA/harness suites (`145` tests), 6 Playwright E2E suites (`80` playtests across Desktop + Mobile), and 18 deterministic visual golden snapshots. |
+| [`tests/unit/*.test.ts`](tests/unit/), [`tests/e2e/*.spec.ts`](tests/e2e/), [`tests/visual/*`](tests/visual/) | 19 Vitest unit/solver/canon/security/FX/audio/haptics/perf/GPU/ladder/HUD/PWA/harness suites (`145` tests), 6 Playwright E2E suites (`82` playtests across Desktop + Mobile), and 18 deterministic visual golden snapshots. |
 
 ---
 
@@ -84,7 +84,7 @@ Every text/SVG file (except `package-lock.json`) is enforced `<= 800 lines` & `<
 2. **Targeted Multi-Viewport Probe (`VIEWPORT-MATRIX-01`, `SINGLE-LINE-HEADER-01`, `AGENT-PROBE-01`, `VISUAL-SUMMARY-01`, run BEFORE the 3-min E2E suite when touching UI/CSS/modals/3D/shaders)**:
    - `./node_modules/.bin/tsx scripts/ui-probe.ts --scene <scenes> --viewports matrix --out-dir <artifact-dir>` (`BypassSandbox: true`, port `4180`): captures PNGs across all 8 tiers (`320×568`..`1280×800`) and enforces `auditViewportGeometry` (overflow, `.top-economy-bar` wrapping, off-game leaked banners; add `--stress-chrome` for Install/Resume + `99,999` counts). Always `read_file` inspect captured PNGs (especially `320×568` and `--high-contrast`) before running full E2E.
    - **Mandatory Visual Summary Links (`VISUAL-SUMMARY-01`)**: For UI/CSS/layout/theme/3D/shader/icon changes, include clickable `file://` links (readable basenames) to updated probe captures or visual goldens in the final reply, plus a carousel `.md` artifact in `<artifact-dir>` when comparing multiple viewports/modes.
-3. **`./node_modules/.bin/playwright test`** (`BypassSandbox: true`, port `4178`): Passes all `80` E2E playtests (Desktop Chrome + Mobile Portrait).
+3. **`./node_modules/.bin/playwright test`** (`BypassSandbox: true`, port `4178`): Passes all `82` E2E playtests (Desktop Chrome + Mobile Portrait).
 4. **Visual Goldens & Full Gallery (when touching visuals/shaders/icons)**:
    - `./node_modules/.bin/playwright test -c playwright.visual.config.ts` (`BypassSandbox: true`, port `4178` — never concurrent with Step 3; `18` snapshots; `--update-snapshots` after inspecting intentional changes).
    - `./node_modules/.bin/tsx scripts/generate-icons.ts` (`BypassSandbox: false`, regenerates icons, `favicon.ico`, `og-image.png`, and `29-launcher-icons-preview.png`).

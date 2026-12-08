@@ -50,7 +50,7 @@
 
 .theme-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(276px, 100%), 1fr));
   gap: 0.55rem;
 }
 
@@ -287,6 +287,10 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .theme-card-desc {

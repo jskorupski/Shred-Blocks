@@ -754,4 +754,46 @@ test.describe('Board Aiming, Mid-Drag Origin Ghost Footprint & Mystic Path-Traci
 
     expect(errors).toEqual([]);
   });
+
+  test('STUDIO-PREVIEW-02: previewing keeps titles, cards, buttons & panel single-line', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.__SHREDBLOCKS_DEBUG__.dismissTitleScreen('themes', false));
+    await expect(page.locator('#screen-themes')).toBeVisible();
+    for (const [width, height] of [
+      [320, 568],
+      [600, 960],
+      [744, 1133],
+      [880, 1180],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const baseH = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.theme-card')).map((c) => c.getBoundingClientRect().height)
+      );
+      for (const id of ['neon_cyber', 'midnight_arcade', 'frosted_quartz', 'lightning_bolts']) {
+        await page.locator(`button[data-preview-theme-id="${id}"]`).click();
+        const issues = await page.evaluate((prevH) => {
+          const out: string[] = [];
+          const hOf = (e: Element | null) => e?.getBoundingClientRect().height ?? 99;
+          const clip = (e: Element | null) => !e || e.scrollWidth > e.clientWidth + 1;
+          document.querySelectorAll('.theme-card').forEach((c, i) => {
+            const t = c.querySelector('.theme-card-title');
+            const p = c.querySelector('.btn-theme-preview');
+            const cta = c.querySelector('.btn-theme-cta');
+            const lh = t ? parseFloat(getComputedStyle(t).lineHeight) || 18 : 18;
+            if (clip(t) || hOf(t) > lh * 1.35 || Math.abs(hOf(c) - (prevH[i] ?? 0)) > 1.5) out.push(`c:${i}`);
+            if (clip(p) || clip(cta) || hOf(p) > 38 || Math.abs(hOf(p) - hOf(cta)) > 1.5) out.push(`b:${i}`);
+          });
+          const tBtn = document.getElementById('btn-themes-test-shred');
+          const rBtn = document.getElementById('btn-themes-reset-preview');
+          if (clip(document.querySelector('.themes-preview-panel'))) out.push('panel');
+          if (hOf(tBtn) > 38 || Math.abs(hOf(tBtn) - hOf(rBtn)) > 1.5) out.push('pbtn');
+          if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push('doc');
+          return out;
+        }, baseH);
+        expect(issues, `${width}x${height} ${id}`).toEqual([]);
+      }
+      await page.locator('#btn-themes-reset-preview').click();
+    }
+  });
 });

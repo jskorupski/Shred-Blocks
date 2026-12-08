@@ -495,7 +495,7 @@ function syncThemesPreviewHeaderAndReadout(app: AppViewContext): void {
       badge.textContent = `🔒 Preview · ${totalLockedCost} Coins`;
     } else {
       badge.className = 'themes-preview-badge is-owned-preview';
-      badge.textContent = '✦ Previewing Owned Combo';
+      badge.textContent = '✦ Previewing Owned';
     }
   }
 
@@ -611,7 +611,7 @@ export function renderThemesStudioImpl(app: AppViewContext): void {
       if (isPreviewed && !isEquipped) {
         const prevTag = document.createElement('span');
         prevTag.className = 'theme-preview-tag';
-        prevTag.textContent = 'Previewing';
+        prevTag.textContent = 'Preview';
         titleRow.appendChild(prevTag);
       }
 
