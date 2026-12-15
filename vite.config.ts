@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { normalizeCfBeaconToken, normalizeGaMeasurementId } from './src/ui/telemetry-analytics';
+import { normalizeCfBeaconToken, normalizeGaMeasurementId } from './src/ui/telemetry-analytics.ts';
 
 /**
  * Automatically stamps a deterministic SHA-256 build hash and hashed bundle asset list
@@ -209,7 +209,7 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       assetsDir: 'assets',
       sourcemap: false,
-      minify: 'esbuild',
+      minify: true,
       chunkSizeWarningLimit: SINGLE_BUNDLE_WARNING_LIMIT_KB,
     },
     server: {
