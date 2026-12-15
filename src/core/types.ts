@@ -270,11 +270,7 @@ export type AudioVolumeStep = 0 | 1 | 2 | 3;
 export type SkinId = 'classic_studs' | 'relic_stone' | 'gummy_jelly' | 'carved_wood' | 'neon_cyber';
 export type TrayId = 'industrial_slate' | 'warm_birch' | 'midnight_arcade' | 'frosted_quartz' | 'mint_studio';
 export type ParticleStyleId =
-  | 'micro_cubes'
-  | 'star_confetti'
-  | 'pixel_sparks'
-  | 'soap_bubbles'
-  | 'lightning_bolts';
+  'micro_cubes' | 'star_confetti' | 'pixel_sparks' | 'soap_bubbles' | 'lightning_bolts';
 
 export type CourtyardLayoutId =
   | 'RECTANGLE'

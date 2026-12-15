@@ -1,11 +1,7 @@
 export type MusicScene = 'MENU' | 'CHALLENGE' | 'ZEN' | 'TIMED';
 
 export type AmbientPresetId =
-  | 'starlight_kids'
-  | 'horizon_awake'
-  | 'hawkins_stargazer'
-  | 'coastal_dive'
-  | 'amber_cassette';
+  'starlight_kids' | 'horizon_awake' | 'hawkins_stargazer' | 'coastal_dive' | 'amber_cassette';
 
 export interface AmbientChord {
   readonly bass: number;

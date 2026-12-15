@@ -1,14 +1,7 @@
 import type { BoosterType, PlayMode } from '../core/types';
 
 export type ButtonActionGlyphKind =
-  | 'play'
-  | 'restart'
-  | 'back'
-  | 'forward'
-  | 'plus'
-  | 'bolt'
-  | 'spark'
-  | 'eye';
+  'play' | 'restart' | 'back' | 'forward' | 'plus' | 'bolt' | 'spark' | 'eye';
 
 export interface StructuredButtonParts {
   mode?: PlayMode;
